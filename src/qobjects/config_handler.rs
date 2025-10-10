@@ -52,7 +52,6 @@ impl Display for FoodQuantity {
 #[derive(Serialize, Deserialize, Clone)]
 pub struct FoodItem {
     description: String,
-    calories: u16,
     protein: u16,
     carbs: u16,
     fats: u16,
@@ -69,7 +68,7 @@ impl FoodItem {
     }
 
     pub fn calories(&self) -> u16 {
-        self.calories
+        self.protein * 4 + self.carbs * 4 + self.fats * 9
     }
 
     pub fn protein(&self) -> u16 {
@@ -88,9 +87,8 @@ impl FoodItem {
         let protein = protein.parse().ok()?;
         let carbs = carbs.parse().ok()?;
         let fats = fats.parse().ok()?;
-        let calories = (protein * 4) + (carbs * 4) + (fats * 9);
         let quantity = FoodQuantity::from_string(quantity)?;
-        Some(FoodItem { description, calories, protein, carbs, fats, quantity })
+        Some(FoodItem { description, protein, carbs, fats, quantity })
     }
 
     pub fn to_string_with_amount(&self, amount: f64) -> String {
@@ -101,7 +99,7 @@ impl FoodItem {
 
         format!("{}\n{} kcal, {}g protein, {}g carbs, {}g fats in {}", 
             self.description, 
-            (self.calories as f64 * amount * 100.0).round() / 100.0, 
+            (self.calories() as f64 * amount * 100.0).round() / 100.0, 
             (self.protein as f64 * amount * 100.0).round() / 100.0, 
             (self.carbs as f64 * amount * 100.0).round() / 100.0, 
             (self.fats as f64 * amount * 100.0).round() / 100.0,
@@ -115,7 +113,7 @@ impl Display for FoodItem {
     fn fmt(&self, f: &mut Formatter<'_>) -> Result {
         write!(f, "{}\n{} kcal, {}g protein, {}g carbs, {}g fats",  
             self.description, 
-            self.calories, 
+            self.calories(), 
             self.protein, 
             self.carbs, 
             self.fats,
