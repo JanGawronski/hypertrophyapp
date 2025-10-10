@@ -26,7 +26,7 @@ impl FoodHistory {
     fn switch_to_history_view(&mut self) {
         let config = Config::read();
         self.food_types = config.food_types;
-        let days = config.logged_food
+        let mut days = config.logged_food
             .iter()
             .fold(HashMap::<_, Vec<LoggedFood>>::new(), |mut acc, item| {
                 acc.entry(item.date())
@@ -35,8 +35,12 @@ impl FoodHistory {
                 acc
             })
             .into_iter()
-            .map(|(_, items)| items)
             .collect::<Vec<_>>();
+
+        days.sort_by_key(|(date, _)| *date);
+        days.reverse();
+
+        let days = days.into_iter().map(|(_, v)| v).collect::<Vec<_>>();
 
         let end = self.days.len();
 
